@@ -69,6 +69,8 @@ module soc_top #(
         .axi                 (axi_bus)
     );
 
+    
+
 endmodule
 
 module board_stress_rom #(

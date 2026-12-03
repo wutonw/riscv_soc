@@ -14,7 +14,7 @@ module uart_top#(
     output logic rx_empty,
 
     output logic       uart_tx,
-    input  logic       uart_rx,
+    input  logic       uart_rx
 );
 
     logic tx_empty;

@@ -17,7 +17,8 @@ module csr_commit_trap_stress_tb;
     integer i, p, cycles, failures;
 
     cpu_core dut(.clk(clk), .rst_n(rst_n), .pc(pc), .inst(inst),
-                 .inst_addr(inst_addr), .prom_ce(prom_ce));
+                 .inst_addr(inst_addr), .prom_ce(prom_ce),
+                 .axi_stall(1'b0), .axi_error(1'b0), .cpu_rdata(32'b0));
     always #5 clk = ~clk;
     always @(posedge clk) begin
         if (!rst_n) inst <= 32'b0;
@@ -91,12 +92,12 @@ module csr_commit_trap_stress_tb;
         input [31:0] expected;
         input [127:0] name;
         begin
-            if (dut.u_ram.ram[index] === expected)
+            if (dut.u_mmio_decode.u_ram.ram[index] === expected)
                 $display("OK   %-24s RAM[%0d]=%08x", name, index,
-                         dut.u_ram.ram[index]);
+                         dut.u_mmio_decode.u_ram.ram[index]);
             else begin
                 $display("FAIL %-24s RAM[%0d]=%08x expected=%08x", name,
-                         index, dut.u_ram.ram[index], expected);
+                         index, dut.u_mmio_decode.u_ram.ram[index], expected);
                 failures = failures + 1;
             end
         end
@@ -106,7 +107,7 @@ module csr_commit_trap_stress_tb;
         for (i = 0; i < ROM_WORDS; i = i + 1)
             instruction_rom[i] = addi(0, 0, 0);
         for (i = 0; i < 8192; i = i + 1)
-            dut.u_ram.ram[i] = 32'b0;
+            dut.u_mmio_decode.u_ram.ram[i] = 32'b0;
 
         p = 0;
         // x1=signature base, x2=misaligned-load base, x3=0x55,

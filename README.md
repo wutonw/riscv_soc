@@ -25,14 +25,17 @@ M 扩展单元 `src/core/m_ext.sv` 的乘法使用 Xilinx `mult_gen_0` IP，目�
 ## 目录
 
 ```text
-src/core/             CPU、流水线寄存器、译码、乘除法、CSR、Trap 和 RAM 控制
-src/periph/           数据 RAM、MMIO/UART、去抖及保留的厂商 ROM 文件
-src/top.v             FPGA 顶层、PLL、板测故障 LED 及当前 Xilinx ROM
+src/core/             CPU、流水线寄存器、译码、乘除法、CSR、Trap
+src/bus/              AXI4-Lite 接口/主机/互联（开发中）与 MMIO 译码
+src/memory/           数据 RAM 与厂商 ROM 文件
+src/periph/           UART（含 AXI 从机）及按键去抖
+src/soc/              SoC 顶层（AXI 互联接线开发中）
+src/top.sv            FPGA 顶层、PLL 及板测故障 LED
 proj_xilinx/riscv_soc/riscv_soc.xpr   当前 Vivado 工程
 proj_gowwin/riscv_soc.gprj           保留的 Gowin 工程，尚未适配乘法 IP
 firmware/             裸机 C、启动/Trap 代码及板测固件
 firmware/board_coremark/  100 MHz 上板自检 + CoreMark 固件、构建脚本和 HEX
-tb/                   定向 testbench、流水线/CSR/Trap/乘除法压力测试
+tb/                   定向 testbench、流水线/CSR/Trap/乘除法与 AXI 边界测试
 performance_check/    压力测试门禁与 CoreMark/Fmax 检查入口
 benchmark/coremark/   CoreMark 裸机移植和 RTL 仿真
 benchmark/div_compare/ LOD 与固定 32 次迭代除法的整核对比测试

@@ -18,7 +18,8 @@ module div_compare_tb;
     reg div_active, finished;
 
     cpu_core dut(.clk(clk), .rst_n(rst_n), .pc(pc), .inst(inst),
-                 .inst_addr(inst_addr), .prom_ce(prom_ce));
+                 .inst_addr(inst_addr), .prom_ce(prom_ce),
+                 .axi_stall(1'b0), .axi_error(1'b0), .cpu_rdata(32'b0));
     always #5 clk = ~clk;
     always @(posedge clk) begin
         if (!rst_n) inst <= 0;
@@ -42,7 +43,7 @@ module div_compare_tb;
         $readmemh(ram_file, expected_ram);
         $readmemh(reg_file, reg_trace, 0, reg_count-1);
         $readmemh(store_file, store_trace, 0, store_count-1);
-        for (i = 0; i < 8192; i = i + 1) dut.u_ram.ram[i] = initial_ram[i];
+        for (i = 0; i < 8192; i = i + 1) dut.u_mmio_decode.u_ram.ram[i] = initial_ram[i];
         ri = 0; si = 0; cycles = 0; retired = 0; errors = 0;
         div_commits = 0; div_stalls = 0; calculating_cycles = 0;
         latency_sum = 0; latency_min = 1000; latency_max = 0;
@@ -103,9 +104,9 @@ module div_compare_tb;
             $fatal(1, "trace length WB=%0d/%0d stores=%0d/%0d retired=%0d/%0d",
                 ri, reg_count, si, store_count, retired, expected_retired);
         for (i = 0; i < 8192; i = i + 1)
-            if (dut.u_ram.ram[i] !== expected_ram[i]) begin
+            if (dut.u_mmio_decode.u_ram.ram[i] !== expected_ram[i]) begin
                 if (errors < 8) $display("FAIL RAM addr=%08x got=%08x expected=%08x",
-                    i*4, dut.u_ram.ram[i], expected_ram[i]);
+                    i*4, dut.u_mmio_decode.u_ram.ram[i], expected_ram[i]);
                 errors = errors + 1;
             end
         if (errors) $fatal(1, "%0d architectural mismatches", errors);

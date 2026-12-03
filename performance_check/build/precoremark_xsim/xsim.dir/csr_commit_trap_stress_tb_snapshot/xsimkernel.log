@@ -1,7 +1,0 @@
-Running: xsim.dir/csr_commit_trap_stress_tb_snapshot/xsimk.exe -simmode gui -wdb csr_commit_trap_stress_tb_snapshot.wdb -simrunnum 0 -socket 61667
-Design successfully loaded
-Design Loading Memory Usage: 21496 KB (Peak: 21496 KB)
-Design Loading CPU Usage: 77 ms
-Simulation completed
-Simulation Memory Usage: 22452 KB (Peak: 22452 KB)
-Simulation CPU Usage: 92 ms

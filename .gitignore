@@ -1,23 +1,37 @@
 # Gowin
 impl/
 *.gprj.user
-tb
-参考文件
-tmp
-firmware/build/
-src/core/cpu_core_single.v
 
-# Icarus Verilog
-*.vcd
-sim
-*.out
+# Local reference & scratch
+参考文件/
+tmp/
+src/core/cpu_core_single.v
 *.pdf
 
-# VSCode
-.vscode/
-/.venv/
+# Build & simulation outputs
+**/build/
+**/xsim.dir/
+**/legacy_results/
+sim/
+*.vvp
+*.vcd
+*.wdb
+*.out
+*.log
+*.log.args
+*.jou
+*.pb
+*.str
+*.dmp
+.Xil/
 
-# Windows
+# Python
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# IDE & OS
+.vscode/
 Thumbs.db
 
 # Xilinx Vivado generated files

@@ -31,7 +31,8 @@ module coremark_tb;
 
     cpu_core dut(
         .clk(clk), .rst_n(rst_n), .pc(pc), .inst(inst),
-        .inst_addr(inst_addr), .prom_ce(prom_ce)
+        .inst_addr(inst_addr), .prom_ce(prom_ce),
+        .axi_stall(1'b0), .axi_error(1'b0), .cpu_rdata(32'b0)
     );
 
     initial clk = 1'b0;
@@ -46,10 +47,10 @@ module coremark_tb;
 
     initial begin
         for (i = 0; i < 8192; i = i + 1)
-            dut.u_ram.ram[i] = 32'b0;
+            dut.u_mmio_decode.u_ram.ram[i] = 32'b0;
         $readmemh("benchmark/coremark/build/coremark_text.hex", instruction_rom);
         $readmemh("benchmark/coremark/build/coremark_data.hex",
-                  dut.u_ram.ram, DATA_FIRST, DATA_LAST);
+                  dut.u_mmio_decode.u_ram.ram, DATA_FIRST, DATA_LAST);
 
         rst_n = 1'b0;
         cycle_count = 0;
@@ -84,10 +85,10 @@ module coremark_tb;
             end
 
             if (!timing_active && !timing_done &&
-                dut.u_ram.ram[TIME_INDEX] === START_MARKER)
+                dut.u_mmio_decode.u_ram.ram[TIME_INDEX] === START_MARKER)
                 timing_active = 1'b1;
             else if (timing_active &&
-                     dut.u_ram.ram[TIME_INDEX] === STOP_MARKER) begin
+                     dut.u_mmio_decode.u_ram.ram[TIME_INDEX] === STOP_MARKER) begin
                 timing_active = 1'b0;
                 timing_done = 1'b1;
             end
@@ -98,13 +99,13 @@ module coremark_tb;
                     timed_retired = timed_retired + 1;
             end
 
-            if (dut.u_ram.ram[SIG_INDEX] === PASS_SIGNATURE ||
-                dut.u_ram.ram[SIG_INDEX] === FAIL_SIGNATURE)
+            if (dut.u_mmio_decode.u_ram.ram[SIG_INDEX] === PASS_SIGNATURE ||
+                dut.u_mmio_decode.u_ram.ram[SIG_INDEX] === FAIL_SIGNATURE)
                 finished = 1'b1;
         end
 
         $display("--- Official EEMBC CoreMark smoke run ---");
-        $display("iterations       : %0d", dut.u_ram.ram[ITER_INDEX]);
+        $display("iterations       : %0d", dut.u_mmio_decode.u_ram.ram[ITER_INDEX]);
         $display("total cycles     : %0d", cycle_count);
         $display("timed cycles     : %0d", timed_cycles);
         $display("timed retired    : %0d", timed_retired);
@@ -112,16 +113,16 @@ module coremark_tb;
             $display("timed CPI approx : %0f", timed_cycles * 1.0 / timed_retired);
         if (timed_cycles != 0) begin
             $display("est. @%0d MHz     : %0f CoreMark/s", clock_mhz,
-                     dut.u_ram.ram[ITER_INDEX] *
+                     dut.u_mmio_decode.u_ram.ram[ITER_INDEX] *
                      (clock_mhz * 1000000.0) / timed_cycles);
             $display("est. CoreMark/MHz: %0f",
-                     dut.u_ram.ram[ITER_INDEX] * 1000000.0 / timed_cycles);
+                     dut.u_mmio_decode.u_ram.ram[ITER_INDEX] * 1000000.0 / timed_cycles);
         end
 
         if (!finished)
             $display("FAIL: timeout, pc=%08x signature=%08x", pc,
-                     dut.u_ram.ram[SIG_INDEX]);
-        else if (dut.u_ram.ram[SIG_INDEX] === PASS_SIGNATURE)
+                     dut.u_mmio_decode.u_ram.ram[SIG_INDEX]);
+        else if (dut.u_mmio_decode.u_ram.ram[SIG_INDEX] === PASS_SIGNATURE)
             $display("PASS: official CoreMark CRC validation succeeded");
         else
             $display("FAIL: CoreMark CRC validation failed");

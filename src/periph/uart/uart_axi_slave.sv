@@ -1,4 +1,6 @@
 module uart_axi_slave#(
+    parameter CLK_FREQ = 100_000_000,
+    parameter BAUD_RATE = 115200,
     parameter UART_BASE = 32'h0001_0000
 )(
     axi_lite_if.slave axi,
@@ -19,7 +21,7 @@ module uart_axi_slave#(
     logic aw_done;
     wire aw_fire = axi.aw_ready && axi.aw_valid ;
     assign axi.aw_ready = !axi.b_valid && !aw_done;
-    assign axi.w_ready = !tx_full && !axi.b_valid && aw_done;
+    assign axi.w_ready = (!is_tx_addr || !tx_full) && !axi.b_valid && aw_done;
     wire w_fire = axi.w_ready && axi.w_valid;
     wire b_fire = axi.b_ready && axi.b_valid;
     logic [31:0] axi_aw_addr;
@@ -88,19 +90,19 @@ module uart_axi_slave#(
     end
 
     uart_top#(
-        .CLK_FREQ(100_000_000),
-        .BAUD_RATE(115200)
+        .CLK_FREQ(CLK_FREQ),
+        .BAUD_RATE(BAUD_RATE)
     ) u_uart_top(
-        .clk      (axi.aclk),
-        .rst_n    (axi.aresetn),
-        .tx_w_data(tx_w_data),
-        .tx_wr_en (tx_wr_en),
-        .tx_full  (tx_full),
+        .clk       (axi.aclk),
+        .rst_n     (axi.aresetn),
+        .tx_w_data (tx_w_data),
+        .tx_wr_en  (tx_wr_en),
+        .tx_full   (tx_full),
         .rx_rd_data(rx_rd_data),
-        .rx_rd_en(rx_rd_en),
-        .rx_empty(rx_empty),
-        .uart_tx  (uart_tx),
-        .uart_rx  (uart_rx)
+        .rx_rd_en  (rx_rd_en),
+        .rx_empty  (rx_empty),
+        .uart_tx   (uart_tx),
+        .uart_rx   (uart_rx)
     );
 
 endmodule

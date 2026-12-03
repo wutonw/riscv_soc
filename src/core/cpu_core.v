@@ -1,5 +1,4 @@
 `include "define.vh"
-`define NOP 32'b0
 module cpu_core(
     input  wire        clk,
     input  wire        rst_n,
@@ -658,14 +657,6 @@ module cpu_core(
     wire [3:0] mem_ram_s_we = ex_mem_valid ? tmp_ram_s_we : 4'b0000;
     wire [31:0] mem_raw_ram_r_data;
     reg [31:0] mem_ram_r_data;
-    // ram u_ram(
-    //     .clk(clk),
-    //     .we(mem_ram_s_we),
-    //     .rd_addr(ex_addr_result),//提前吃地址
-    //     .wr_addr(ex_mem_alu_result),
-    //     .ram_w_data(mem_ram_w_data),
-    //     .ram_r_data(mem_raw_ram_r_data)
-    // );
     mmio_decode u_mmio_decode(
         .clk               (clk),
         .rst_n             (rst_n),

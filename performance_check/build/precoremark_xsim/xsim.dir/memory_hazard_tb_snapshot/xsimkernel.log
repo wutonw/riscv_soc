@@ -1,7 +1,0 @@
-Running: xsim.dir/memory_hazard_tb_snapshot/xsimk.exe -simmode gui -wdb memory_hazard_tb_snapshot.wdb -simrunnum 0 -socket 61805
-Design successfully loaded
-Design Loading Memory Usage: 21580 KB (Peak: 21580 KB)
-Design Loading CPU Usage: 139 ms
-Simulation completed
-Simulation Memory Usage: 23184 KB (Peak: 23184 KB)
-Simulation CPU Usage: 171 ms

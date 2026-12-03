@@ -17,7 +17,8 @@ module pipeline_long_stress_tb;
     integer i, p, v, cycles, failures, terminal_pc, reset_done;
 
     cpu_core dut(.clk(clk), .rst_n(rst_n), .pc(pc), .inst(inst),
-                 .inst_addr(inst_addr), .prom_ce(prom_ce));
+                 .inst_addr(inst_addr), .prom_ce(prom_ce),
+                 .axi_stall(1'b0), .axi_error(1'b0), .cpu_rdata(32'b0));
     always #5 clk = ~clk;
     always @(posedge clk) begin
         if (!rst_n) inst <= 32'b0;
@@ -89,7 +90,7 @@ module pipeline_long_stress_tb;
 
     initial begin
         for (i = 0; i < ROM_WORDS; i = i + 1) instruction_rom[i] = addi(0, 0, 0);
-        for (i = 0; i < 8192; i = i + 1) dut.u_ram.ram[i] = 32'b0;
+        for (i = 0; i < 8192; i = i + 1) dut.u_mmio_decode.u_ram.ram[i] = 32'b0;
         p = 0;
         emit(addi(0, 0, 0));
         emit(lui(1, 20'h1));  // signature pointer: 0x1000
@@ -160,7 +161,7 @@ module pipeline_long_stress_tb;
                 repeat (4) @(posedge clk);
                 @(negedge clk);
                 for (i = 0; i < CASES*5; i = i + 1)
-                    dut.u_ram.ram[SIG_INDEX+i] = 32'b0;
+                    dut.u_mmio_decode.u_ram.ram[SIG_INDEX+i] = 32'b0;
                 rst_n = 1;
                 reset_done = reset_done + 1;
             end
@@ -169,17 +170,17 @@ module pipeline_long_stress_tb;
         #2;
         if (cycles >= MAX_CYCLES) $fatal(1, "stress timeout: pc=%08x", pc);
         for (i = 0; i < CASES*5; i = i + 1) begin
-            if (dut.u_ram.ram[SIG_INDEX+i] !== expected[i]) begin
+            if (dut.u_mmio_decode.u_ram.ram[SIG_INDEX+i] !== expected[i]) begin
                 if (failures < 12)
                     $display("FAIL signature[%0d]=%08x expected=%08x", i,
-                             dut.u_ram.ram[SIG_INDEX+i], expected[i]);
+                             dut.u_mmio_decode.u_ram.ram[SIG_INDEX+i], expected[i]);
                 failures = failures + 1;
             end
         end
-        if (dut.u_ram.ram[GUARD_INDEX] !== 0 ||
-            dut.u_ram.ram[GUARD_INDEX+1] !== 0) begin
+        if (dut.u_mmio_decode.u_ram.ram[GUARD_INDEX] !== 0 ||
+            dut.u_mmio_decode.u_ram.ram[GUARD_INDEX+1] !== 0) begin
             $display("FAIL wrong-path store guard: %08x %08x",
-                     dut.u_ram.ram[GUARD_INDEX], dut.u_ram.ram[GUARD_INDEX+1]);
+                     dut.u_mmio_decode.u_ram.ram[GUARD_INDEX], dut.u_mmio_decode.u_ram.ram[GUARD_INDEX+1]);
             failures = failures + 1;
         end
         if (failures != 0) $fatal(1, "%0d long stress checks failed", failures);
